@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Record Viewer</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Student Records</h1>
+      <button onclick="loadStudents()">Load All Students</button>
+      <ul id="list"></ul>
+
+      <h1>Add Student</h1>
+      <input type="text" id="name" placeholder="Student Name" />
+      <input type="text" id="age" placeholder="Age" />
+      <input type="text" id="grade" placeholder="Grade" />
+      <button onclick="addStudent()">Submit</button>
+
+      <div id="search-section">
+        <h1>Search Student</h1>
+        <input type="text" id="searchName" placeholder="Search by Name" />
+        <button onclick="searchStudent()">Search</button>
+      </div>
+
+      <div class="footer">
+        <p>&copy; 2026 School Records System | All rights reserved</p>
+      </div>
+    </div>
+
+    <script>
+      async function loadStudents() {
+        const res = await fetch('http://localhost:3000/api/students');
+        const data = await res.json();
+        displayStudents(data);
+      }
+
+      function displayStudents(students) {
+        const list = document.getElementById('list');
+        list.innerHTML = '';
+        students.forEach((student) => {
+          const li = document.createElement('li');
+          li.classList.add('student-details');
+          li.innerHTML = `<span>Name:</span> ${student.name} <span>Age:</span> ${student.age} <span>Grade:</span> ${student.grade} <button onclick="deleteStudent(${student.id})">Delete</button>`;
+          list.appendChild(li);
+        });
+      }
+
+      async function addStudent() {
+        const name = document.getElementById('name').value;
+        const age = document.getElementById('age').value;
+        const grade = document.getElementById('grade').value;
+
+        const res = await fetch('http://localhost:3000/api/students', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ name, age, grade }),
+        });
+
+        const data = await res.json();
+        loadStudents();
+      }
+
+      async function deleteStudent(id) {
+        const res = await fetch(`http://localhost:3000/api/students/${id}`, {
+          method: 'DELETE',
+        });
+
+        if (res.ok) {
+          loadStudents();
+        } else {
+          alert('Error deleting student');
+        }
+      }
+
+      async function searchStudent() {
+        const name = document.getElementById('searchName').value;
+        const res = await fetch(
+          `http://localhost:3000/api/students/search?name=${name}`
+        );
+        const data = await res.json();
+        displayStudents(data);
+      }
+    </script>
+  </body>
+</html>
